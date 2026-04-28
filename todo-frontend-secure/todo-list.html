@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>ToDo List</title>
+  <link rel="stylesheet" type="text/css" href="style.css" />
+  <script src="./js/todo.js"></script>
+</head>
+
+<body>
+  <script>
+
+    createTable();
+
+
+    function addTodoList(id) {
+
+      //// alert ("Add new list");
+
+      window.location.assign("todo-add.html");
+
+    }
+
+    function deleteList(id) {
+      
+      // alert("Delete list with id = " + id);
+
+
+      var xmlhttp = new XMLHttpRequest();
+        xmlhttp.onreadystatechange = function () {
+          if (xmlhttp.readyState === 4 && xmlhttp.status === 200) {
+            console.log("Delete success ");
+            createTable();
+          } else if (xmlhttp.readyState === 4) {
+            console.log("Delete error " + this.statusText);
+            console.log("incoming Text " + this.responseText);
+          }
+        };
+        xmlhttp.open("DELETE", "/todoapi/lists/" + id, true);
+        xmlhttp.setRequestHeader("Authorization", getAuthHeaderWithBearerToken());
+        xmlhttp.send();
+      }
+
+
+    function createTable() {
+      var xhttp = new XMLHttpRequest();
+      xhttp.onreadystatechange = function () {
+        if (this.readyState === 4 && this.status === 200) {
+
+          var myObj = JSON.parse(this.responseText);
+          let mylists = myObj.lists;
+
+          var tableHTML =
+            '<tr>'
+          
+            + '<th>ToDo list</th>'
+            + '<th>Actions</th>'
+            + '</tr>';
+
+
+          for (var i = 0; i < mylists.length; i++) {
+            var thelist = mylists[i];
+            tableHTML +=
+              '<tr>'
+              + '<td>'
+                + '<a href="todo-update.html?listID=' + thelist.id 
+                + '&listName=' + thelist.name + ' ">'
+              + thelist.name
+              +  "</a>"
+              + "</td><td>"
+              + '<button onclick="deleteList(' + thelist.id + ')">Delete</button>'
+              + "</td>"
+              + "</tr>";
+          }
+
+          // tableHTML += "</table>";
+          document.getElementById("todo-list-table").innerHTML = tableHTML;
+        }
+      };
+      xhttp.open( "GET","/todoapi/lists",true);
+
+      // set the authorization header before sending the request. 
+      xhttp.setRequestHeader("Authorization", getAuthHeaderWithBearerToken());
+      xhttp.send();
+    }
+  </script>
+
+  <h2>ToDo List</h2>
+  <div class="block-center">
+
+    <br /><br />
+    
+<div id="auth-div"></div>
+
+    
+<p>Click on list name to view or click Add</p>
+    <button onclick="addTodoList()">Add</button>
+
+    <br /><br />
+
+
+    <div id="todo-table">
+      <table class="center" id="todo-list-table"></table>
+    </div>
+
+    <p id="selectedID"></p>
+
+  </div>
+</body>
+
+</html>
